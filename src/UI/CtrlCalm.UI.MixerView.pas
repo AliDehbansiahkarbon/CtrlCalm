@@ -60,6 +60,8 @@ type
     function EffectiveMode: TLayoutMode;
     procedure TileToggle(Sender: TObject; Id: TSoundId);
     procedure TileVolume(Sender: TObject; Id: TSoundId; Volume: Single);
+    procedure ScrollWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer;
+      MousePos: TPoint; var Handled: Boolean);
     procedure PlayClick(Sender: TObject);
     procedure StopClick(Sender: TObject);
     procedure MuteClick(Sender: TObject);
@@ -167,6 +169,7 @@ begin
   FScroll.VertScrollBar.Smooth := True;
   FScroll.ParentBackground := False;
   FScroll.TabStop := False;
+  FScroll.OnMouseWheel := ScrollWheel;
 
   FTileHost := TCalmTileHost.Create(Self);
   FTileHost.Parent := FScroll;
@@ -696,6 +699,15 @@ end;
 procedure TCalmMixerView.TileVolume(Sender: TObject; Id: TSoundId; Volume: Single);
 begin
   FService.SetSoundVolume(Id, Volume);
+end;
+
+procedure TCalmMixerView.ScrollWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer;
+  MousePos: TPoint; var Handled: Boolean);
+begin
+  // Wheel messages land on the tiles, unhandled ones bubble up to the scroll box.
+  with FScroll.VertScrollBar do
+    Position := Position - Sign(WheelDelta) * Increment;
+  Handled := True;
 end;
 
 procedure TCalmMixerView.PlayClick(Sender: TObject);
